@@ -1,28 +1,14 @@
-
 import 'package:flutter/material.dart';
+
+import '../../core/models/delivered_order.dart';
 import '../../core/utils/profit.dart';
 import '../expenses/expense_model.dart';
 
-// Temporary sample orders until real orders are connected
-class DemoOrder {
-  final DateTime date;
-  final int total;
-  final int profit;
-
-  DemoOrder({
-    required this.date,
-    required this.total,
-    required this.profit,
-  });
-}
-
 class ProfitScreen extends StatefulWidget {
   final List<Expense> expenses;
+  final List<DeliveredOrder>? orders;
 
-  const ProfitScreen({
-    super.key,
-    required this.expenses,
-  });
+  const ProfitScreen({super.key, required this.expenses, this.orders});
 
   @override
   State<ProfitScreen> createState() => _ProfitScreenState();
@@ -62,9 +48,7 @@ class _ProfitScreenState extends State<ProfitScreen> {
       start = today;
       end = today.add(const Duration(days: 1));
     } else if (selectedPeriod == 'Week') {
-      start = today.subtract(
-        Duration(days: today.weekday - 1),
-      );
+      start = today.subtract(Duration(days: today.weekday - 1));
       end = start.add(const Duration(days: 7));
     } else {
       start = DateTime(now.year, now.month);
@@ -80,15 +64,14 @@ class _ProfitScreenState extends State<ProfitScreen> {
     required int amount,
     required IconData icon,
     required Color color,
+    String? subtitle,
   }) {
     return Container(
       padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: const Color(0xFFF0EAF5),
-        ),
+        border: Border.all(color: const Color(0xFFF0EAF5)),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0D45206B),
@@ -107,11 +90,7 @@ class _ProfitScreenState extends State<ProfitScreen> {
               color: color.withValues(alpha: 0.10),
               borderRadius: BorderRadius.circular(13),
             ),
-            child: Icon(
-              icon,
-              color: color,
-              size: 23,
-            ),
+            child: Icon(icon, color: color, size: 23),
           ),
           const SizedBox(height: 14),
           Text(
@@ -135,6 +114,13 @@ class _ProfitScreenState extends State<ProfitScreen> {
               ),
             ),
           ),
+          if (subtitle != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              subtitle,
+              style: const TextStyle(fontSize: 11, color: Color(0xFF9E8FA9)),
+            ),
+          ],
         ],
       ),
     );
@@ -143,57 +129,36 @@ class _ProfitScreenState extends State<ProfitScreen> {
   @override
   Widget build(BuildContext context) {
     final calculator = ProfitCalculator();
-    final now = DateTime.now();
 
-    // Sample delivered orders for prototype testing
-    final orders = [
-      DemoOrder(
-        date: now,
-        total: 2200,
-        profit: calculator.calculateOrderProfit(
-          2200, 1200, 150, 50,
-        ),
-      ),
-      DemoOrder(
-        date: DateTime(now.year, now.month, 1),
-        total: 1500,
-        profit: calculator.calculateOrderProfit(
-          1500, 900, 100, 0,
-        ),
-      ),
-    ];
+    // Use delivered orders passed from the integration contract, or default to empty list
+    final allOrders = widget.orders ?? const <DeliveredOrder>[];
+    final periodOrders = allOrders
+        .where((order) => isInPeriod(order.date))
+        .toList();
 
     final salesList = <int>[];
     final profitList = <int>[];
 
-    for (final order in orders) {
-      if (isInPeriod(order.date)) {
-        salesList.add(order.total);
-        profitList.add(order.profit);
-      }
+    for (final order in periodOrders) {
+      salesList.add(order.totalAmount);
+      profitList.add(order.orderProfit);
     }
 
     final sales = calculator.calculateSales(salesList);
-
-    final grossProfit =
-        calculator.calculateGrossProfit(profitList);
-
+    final grossProfit = calculator.calculateGrossProfit(profitList);
     final orderCosts = sales - grossProfit;
 
     int totalExpenses = 0;
-
     for (final expense in widget.expenses) {
       if (isInPeriod(expense.date)) {
         totalExpenses += expense.amount;
       }
     }
 
-    final netProfit = calculator.calculateNetProfit(
-      grossProfit,
-      totalExpenses,
-    );
+    final netProfit = calculator.calculateNetProfit(grossProfit, totalExpenses);
 
     final isPositive = netProfit >= 0;
+    final hasRealOrders = periodOrders.isNotEmpty;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8F6FB),
@@ -208,16 +173,11 @@ class _ProfitScreenState extends State<ProfitScreen> {
         flexibleSpace: Container(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
-              colors: [
-                Color(0xFF45206B),
-                Color(0xFF8956C4),
-              ],
+              colors: [Color(0xFF45206B), Color(0xFF8956C4)],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
-            borderRadius: BorderRadius.vertical(
-              bottom: Radius.circular(24),
-            ),
+            borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
           ),
         ),
         title: const Column(
@@ -225,18 +185,12 @@ class _ProfitScreenState extends State<ProfitScreen> {
           children: [
             Text(
               'Profit Overview',
-              style: TextStyle(
-                fontSize: 25,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
             ),
             SizedBox(height: 5),
             Text(
               'Your business financial summary',
-              style: TextStyle(
-                fontSize: 13,
-                color: Color(0xFFE9DDF5),
-              ),
+              style: TextStyle(fontSize: 13, color: Color(0xFFE9DDF5)),
             ),
           ],
         ),
@@ -245,10 +199,7 @@ class _ProfitScreenState extends State<ProfitScreen> {
             padding: EdgeInsets.only(right: 18),
             child: CircleAvatar(
               backgroundColor: Color(0x33FFFFFF),
-              child: Icon(
-                Icons.insights_outlined,
-                color: Colors.white,
-              ),
+              child: Icon(Icons.insights_outlined, color: Colors.white),
             ),
           ),
         ],
@@ -263,7 +214,6 @@ class _ProfitScreenState extends State<ProfitScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-
                   // Period selection
                   const Text(
                     'Select Period',
@@ -280,11 +230,7 @@ class _ProfitScreenState extends State<ProfitScreen> {
                     spacing: 10,
                     runSpacing: 8,
                     children: [
-                      for (final period in [
-                        'Today',
-                        'Week',
-                        'Month',
-                      ])
+                      for (final period in ['Today', 'Week', 'Month'])
                         ChoiceChip(
                           label: Text(period),
                           selected: selectedPeriod == period,
@@ -297,8 +243,7 @@ class _ProfitScreenState extends State<ProfitScreen> {
                                 : const Color(0xFFE9E1F0),
                           ),
                           shape: RoundedRectangleBorder(
-                            borderRadius:
-                                BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(14),
                           ),
                           labelStyle: TextStyle(
                             color: selectedPeriod == period
@@ -323,10 +268,7 @@ class _ProfitScreenState extends State<ProfitScreen> {
                     padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [
-                          Color(0xFF45206B),
-                          Color(0xFF8956C4),
-                        ],
+                        colors: [Color(0xFF45206B), Color(0xFF8956C4)],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
@@ -387,13 +329,16 @@ class _ProfitScreenState extends State<ProfitScreen> {
                           ),
                           decoration: BoxDecoration(
                             color: const Color(0x33FFFFFF),
-                            borderRadius:
-                                BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(20),
                           ),
                           child: Text(
-                            isPositive
-                                ? 'Positive balance • $selectedPeriod'
-                                : 'Expenses exceed gross profit',
+                            hasRealOrders
+                                ? (isPositive
+                                      ? 'Profitable • $selectedPeriod'
+                                      : 'Expenses exceed gross profit')
+                                : (totalExpenses > 0
+                                      ? 'Operating Outflow: Rs. $totalExpenses in expenses recorded'
+                                      : 'No expenses or orders recorded for $selectedPeriod'),
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 12,
@@ -420,10 +365,7 @@ class _ProfitScreenState extends State<ProfitScreen> {
 
                   const Text(
                     'Review where your business money goes',
-                    style: TextStyle(
-                      color: Color(0xFF81758C),
-                      fontSize: 13,
-                    ),
+                    style: TextStyle(color: Color(0xFF81758C), fontSize: 13),
                   ),
 
                   const SizedBox(height: 16),
@@ -432,8 +374,7 @@ class _ProfitScreenState extends State<ProfitScreen> {
                   LayoutBuilder(
                     builder: (context, constraints) {
                       const gap = 12.0;
-                      final cardWidth =
-                          (constraints.maxWidth - gap) / 2;
+                      final cardWidth = (constraints.maxWidth - gap) / 2;
 
                       return Wrap(
                         spacing: gap,
@@ -446,6 +387,9 @@ class _ProfitScreenState extends State<ProfitScreen> {
                               amount: sales,
                               icon: Icons.trending_up,
                               color: teal,
+                              subtitle: hasRealOrders
+                                  ? '${periodOrders.length} delivered order${periodOrders.length == 1 ? '' : 's'}'
+                                  : 'Awaiting Orders integration',
                             ),
                           ),
                           SizedBox(
@@ -455,6 +399,9 @@ class _ProfitScreenState extends State<ProfitScreen> {
                               amount: orderCosts,
                               icon: Icons.shopping_bag_outlined,
                               color: const Color(0xFFE59A43),
+                              subtitle: hasRealOrders
+                                  ? 'Materials & delivery'
+                                  : 'Direct costs per order',
                             ),
                           ),
                           SizedBox(
@@ -464,6 +411,7 @@ class _ProfitScreenState extends State<ProfitScreen> {
                               amount: totalExpenses,
                               icon: Icons.account_balance_wallet_outlined,
                               color: const Color(0xFFD47587),
+                              subtitle: 'From Expenses module',
                             ),
                           ),
                           SizedBox(
@@ -473,6 +421,9 @@ class _ProfitScreenState extends State<ProfitScreen> {
                               amount: grossProfit,
                               icon: Icons.bar_chart_rounded,
                               color: purple,
+                              subtitle: hasRealOrders
+                                  ? 'Sales minus Order Costs'
+                                  : 'Sales - Order Costs',
                             ),
                           ),
                         ],
@@ -482,28 +433,153 @@ class _ProfitScreenState extends State<ProfitScreen> {
 
                   const SizedBox(height: 24),
 
+                  // Delivered Orders Section (shows real list if available, or clear empty state)
+                  if (hasRealOrders) ...[
+                    const Text(
+                      'Delivered Orders in Period',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: darkPurple,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    ...periodOrders.map((order) {
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: const Color(0xFFF0EAF5)),
+                        ),
+                        child: Row(
+                          children: [
+                            CircleAvatar(
+                              backgroundColor: const Color(0xFFE0F2F1),
+                              child: const Icon(
+                                Icons.check_circle_outline,
+                                color: Color(0xFF0F9D8A),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    order.customerName ??
+                                        order.orderReference ??
+                                        'Delivered Order',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 15,
+                                      color: darkPurple,
+                                    ),
+                                  ),
+                                  Text(
+                                    '${order.date.day}/${order.date.month}/${order.date.year}',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: Color(0xFF81758C),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(
+                                  money(order.totalAmount),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 15,
+                                    color: darkPurple,
+                                  ),
+                                ),
+                                Text(
+                                  'Profit: ${money(order.orderProfit)}',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF0F9D8A),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      );
+                    }),
+                    const SizedBox(height: 18),
+                  ] else ...[
+                    // Empty state card when no orders have been recorded or connected yet
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: const Color(0xFFEDE3F5)),
+                      ),
+                      child: Column(
+                        children: [
+                          Container(
+                            width: 52,
+                            height: 52,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF6EFFD),
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: const Icon(
+                              Icons.shopping_bag_outlined,
+                              color: purple,
+                              size: 28,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          const Text(
+                            'No Completed Orders in this Period',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: darkPurple,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          const Text(
+                            'Delivered orders and gross revenue will flow here once the Orders module is integrated by your teammate.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: Color(0xFF81758C),
+                              height: 1.4,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                  ],
+
                   // Profit calculation explanation
                   Container(
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(18),
-                      border: Border.all(
-                        color: const Color(0xFFF0EAF5),
-                      ),
+                      border: Border.all(color: const Color(0xFFF0EAF5)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Row(
                           children: [
-                            Icon(
-                              Icons.calculate_outlined,
-                              color: purple,
-                            ),
+                            Icon(Icons.calculate_outlined, color: purple),
                             SizedBox(width: 10),
                             Text(
-                              'Profit Calculation',
+                              'Profit Calculation Formula',
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
@@ -513,10 +589,10 @@ class _ProfitScreenState extends State<ProfitScreen> {
                           ],
                         ),
                         const SizedBox(height: 14),
-                        Text(
-                          'Gross Profit = Sales - Order Costs\n'
-                          'Net Profit = Gross Profit - Other Expenses',
-                          style: const TextStyle(
+                        const Text(
+                          '• Gross Profit = Total Sales - Order Costs (product, delivery & packaging per order)\n'
+                          '• Net Profit = Gross Profit - Other Business Expenses (recorded in Expenses)',
+                          style: TextStyle(
                             height: 1.8,
                             fontSize: 13,
                             color: Color(0xFF685875),
@@ -528,35 +604,32 @@ class _ProfitScreenState extends State<ProfitScreen> {
 
                   const SizedBox(height: 18),
 
-                  // Honest demo-data notice
+                  // Data source disclosure
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFFF7E8),
+                      color: const Color(0xFFF2EDF8),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: const Color(0xFFF3DEB6),
-                      ),
+                      border: Border.all(color: const Color(0xFFE2D6EE)),
                     ),
-                    child: const Row(
+                    child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
-                          Icons.info_outline,
-                          color: Color(0xFFB7791F),
+                        const Icon(
+                          Icons.verified_outlined,
+                          color: purple,
+                          size: 20,
                         ),
-                        SizedBox(width: 12),
+                        const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            'Sales and order costs are currently '
-                            'sample data. Expenses are calculated '
-                            'from your recorded entries. Actual '
-                            'business profit will be available '
-                            'after real orders are connected.',
-                            style: TextStyle(
+                            hasRealOrders
+                                ? 'Real Data Active: Expenses are loaded from your Supabase Expenses table, and delivered orders reflect actual sales records.'
+                                : 'Transparent Accounting: Expenses are loaded live from your Supabase Expenses table. Sales and order costs will reflect live data as soon as the Orders module is active.',
+                            style: const TextStyle(
                               fontSize: 12,
                               height: 1.5,
-                              color: Color(0xFF86602A),
+                              color: Color(0xFF554466),
                             ),
                           ),
                         ),

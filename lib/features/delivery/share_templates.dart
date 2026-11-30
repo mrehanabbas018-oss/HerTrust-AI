@@ -1,4 +1,3 @@
-
 class ShareTemplates {
   static String deliveryMessage({
     required String customerName,

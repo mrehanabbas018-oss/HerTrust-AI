@@ -1,0 +1,62 @@
+; PREPARED ONLY. Review before local restore; no hosted use.
+; Excludes public schema creation, ACLs absent, managed Storage/session/token objects deferred.
+22; 2615 16494 SCHEMA - auth supabase_admin
+410; 1255 16540 FUNCTION auth email() supabase_auth_admin
+387; 1255 16710 FUNCTION auth jwt() supabase_auth_admin
+375; 1255 16539 FUNCTION auth role() supabase_auth_admin
+390; 1255 16538 FUNCTION auth uid() supabase_auth_admin
+418; 1255 17909 FUNCTION public claim_ai_marketing_request() postgres
+321; 1259 16682 TABLE auth identities supabase_auth_admin
+313; 1259 16495 TABLE auth users supabase_auth_admin
+362; 1259 17897 TABLE public ai_marketing_usage postgres
+363; 1259 17921 TABLE public delivery_records postgres
+359; 1259 17654 TABLE public expenses postgres
+358; 1259 17640 TABLE public sellers postgres
+4310; 0 16682 TABLE DATA auth identities supabase_auth_admin
+4304; 0 16495 TABLE DATA auth users supabase_auth_admin
+4344; 0 17897 TABLE DATA public ai_marketing_usage postgres
+4345; 0 17921 TABLE DATA public delivery_records postgres
+4341; 0 17654 TABLE DATA public expenses postgres
+4340; 0 17640 TABLE DATA public sellers postgres
+3908; 2606 16909 CONSTRAINT auth identities identities_pkey supabase_auth_admin
+3910; 2606 16919 CONSTRAINT auth identities identities_provider_id_provider_unique supabase_auth_admin
+3887; 2606 16879 CONSTRAINT auth users users_phone_key supabase_auth_admin
+3889; 2606 16501 CONSTRAINT auth users users_pkey supabase_auth_admin
+4065; 2606 17903 CONSTRAINT public ai_marketing_usage ai_marketing_usage_pkey postgres
+4067; 2606 17931 CONSTRAINT public delivery_records delivery_records_pkey postgres
+4057; 2606 17663 CONSTRAINT public expenses expenses_pkey postgres
+4055; 2606 17648 CONSTRAINT public sellers sellers_pkey postgres
+3873; 1259 16705 INDEX auth confirmation_token_idx supabase_auth_admin
+3874; 1259 16707 INDEX auth email_change_token_current_idx supabase_auth_admin
+3875; 1259 16708 INDEX auth email_change_token_new_idx supabase_auth_admin
+3906; 1259 16875 INDEX auth identities_email_idx supabase_auth_admin
+3911; 1259 16702 INDEX auth identities_user_id_idx supabase_auth_admin
+3880; 1259 16709 INDEX auth reauthentication_token_idx supabase_auth_admin
+3881; 1259 16706 INDEX auth recovery_token_idx supabase_auth_admin
+3882; 1259 16866 INDEX auth users_email_partial_key supabase_auth_admin
+3883; 1259 16703 INDEX auth users_instance_id_email_idx supabase_auth_admin
+3884; 1259 16505 INDEX auth users_instance_id_idx supabase_auth_admin
+3885; 1259 16921 INDEX auth users_is_anonymous_idx supabase_auth_admin
+4068; 1259 17941 INDEX public idx_delivery_records_seller_id postgres
+4070; 2606 16689 FK CONSTRAINT auth identities identities_user_id_fkey supabase_auth_admin
+4101; 2606 17904 FK CONSTRAINT public ai_marketing_usage ai_marketing_usage_user_id_fkey postgres
+4102; 2606 17932 FK CONSTRAINT public delivery_records delivery_records_seller_id_fkey postgres
+4099; 2606 17664 FK CONSTRAINT public expenses expenses_seller_id_fkey postgres
+4098; 2606 17649 FK CONSTRAINT public sellers sellers_id_fkey postgres
+4267; 0 16682 ROW SECURITY auth identities supabase_auth_admin
+4262; 0 16495 ROW SECURITY auth users supabase_auth_admin
+4296; 3256 17673 POLICY public expenses Add own expenses postgres
+4293; 3256 17670 POLICY public sellers Create own profile postgres
+4298; 3256 17675 POLICY public expenses Delete own expenses postgres
+4297; 3256 17674 POLICY public expenses Update own expenses postgres
+4294; 3256 17671 POLICY public sellers Update own profile postgres
+4295; 3256 17672 POLICY public expenses View own expenses postgres
+4292; 3256 17669 POLICY public sellers View own profile postgres
+4290; 0 17897 ROW SECURITY public ai_marketing_usage postgres
+4302; 3256 17940 POLICY public delivery_records delivery_delete_own postgres
+4300; 3256 17938 POLICY public delivery_records delivery_insert_own postgres
+4291; 0 17921 ROW SECURITY public delivery_records postgres
+4299; 3256 17937 POLICY public delivery_records delivery_select_own postgres
+4301; 3256 17939 POLICY public delivery_records delivery_update_own postgres
+4287; 0 17654 ROW SECURITY public expenses postgres
+4286; 0 17640 ROW SECURITY public sellers postgres

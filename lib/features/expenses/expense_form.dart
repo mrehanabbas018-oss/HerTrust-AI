@@ -1,21 +1,25 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import 'expense_model.dart';
 
 class ExpenseForm extends StatefulWidget {
-  const ExpenseForm({super.key});
+  final Expense? existingExpense;
+
+  const ExpenseForm({super.key, this.existingExpense});
 
   @override
   State<ExpenseForm> createState() => _ExpenseFormState();
 }
 
 class _ExpenseFormState extends State<ExpenseForm> {
-  String category = 'Packaging';
-  DateTime selectedDate = DateTime.now();
+  late String category;
+  late DateTime selectedDate;
 
   final amountController = TextEditingController();
   final noteController = TextEditingController();
+
+  bool get isEditing => widget.existingExpense != null;
 
   final List<String> categories = [
     'Packaging',
@@ -25,6 +29,21 @@ class _ExpenseFormState extends State<ExpenseForm> {
     'Utilities',
     'Other',
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    final existing = widget.existingExpense;
+    if (existing != null) {
+      category = existing.category;
+      selectedDate = existing.date;
+      amountController.text = existing.amount.toString();
+      noteController.text = existing.note;
+    } else {
+      category = 'Packaging';
+      selectedDate = DateTime.now();
+    }
+  }
 
   IconData getCategoryIcon(String name) {
     switch (name) {
@@ -48,7 +67,7 @@ class _ExpenseFormState extends State<ExpenseForm> {
       context: context,
       initialDate: selectedDate,
       firstDate: DateTime(2020),
-      lastDate: DateTime.now(),
+      lastDate: DateTime.now().add(const Duration(days: 365)),
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
@@ -82,13 +101,14 @@ class _ExpenseFormState extends State<ExpenseForm> {
     }
 
     final expense = Expense(
+      id: widget.existingExpense?.id,
       category: category,
       amount: amount,
       note: noteController.text.trim(),
       date: selectedDate,
     );
 
-    // The previous screen saves this expense to Supabase.
+    // Return the expense back to the caller for saving/updating
     Navigator.pop(context, expense);
   }
 
@@ -112,39 +132,30 @@ class _ExpenseFormState extends State<ExpenseForm> {
         backgroundColor: darkPurple,
         foregroundColor: Colors.white,
         elevation: 0,
-        title: const Column(
+        title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Add Expense',
-              style: TextStyle(
-                fontSize: 23,
-                fontWeight: FontWeight.bold,
-              ),
+              isEditing ? 'Edit Expense' : 'Add Expense',
+              style: const TextStyle(fontSize: 23, fontWeight: FontWeight.bold),
             ),
-            SizedBox(height: 4),
+            const SizedBox(height: 4),
             Text(
-              'Keep your business finances organized',
-              style: TextStyle(
-                fontSize: 12,
-                color: Color(0xFFE9DDF5),
-              ),
+              isEditing
+                  ? 'Update your business expense'
+                  : 'Keep your business finances organized',
+              style: const TextStyle(fontSize: 12, color: Color(0xFFE9DDF5)),
             ),
           ],
         ),
         flexibleSpace: Container(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
-              colors: [
-                Color(0xFF45206B),
-                Color(0xFF8956C4),
-              ],
+              colors: [Color(0xFF45206B), Color(0xFF8956C4)],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
-            borderRadius: BorderRadius.vertical(
-              bottom: Radius.circular(22),
-            ),
+            borderRadius: BorderRadius.vertical(bottom: Radius.circular(22)),
           ),
         ),
       ),
@@ -157,11 +168,12 @@ class _ExpenseFormState extends State<ExpenseForm> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-
                 // Introduction
-                const Text(
-                  'New Business Expense',
-                  style: TextStyle(
+                Text(
+                  isEditing
+                      ? 'Update Business Expense'
+                      : 'New Business Expense',
+                  style: const TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
                     color: darkPurple,
@@ -170,9 +182,11 @@ class _ExpenseFormState extends State<ExpenseForm> {
 
                 const SizedBox(height: 5),
 
-                const Text(
-                  'Enter the details of your spending below.',
-                  style: TextStyle(
+                Text(
+                  isEditing
+                      ? 'Modify the details of your spending below.'
+                      : 'Enter the details of your spending below.',
+                  style: const TextStyle(
                     color: Color(0xFF81758C),
                     fontSize: 14,
                   ),
@@ -187,9 +201,7 @@ class _ExpenseFormState extends State<ExpenseForm> {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(24),
-                    border: Border.all(
-                      color: const Color(0xFFF0EAF5),
-                    ),
+                    border: Border.all(color: const Color(0xFFF0EAF5)),
                     boxShadow: const [
                       BoxShadow(
                         color: Color(0x1045206B),
@@ -202,7 +214,6 @@ class _ExpenseFormState extends State<ExpenseForm> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-
                       // Amount
                       const Text(
                         'Amount',
@@ -276,29 +287,23 @@ class _ExpenseFormState extends State<ExpenseForm> {
                             avatar: Icon(
                               getCategoryIcon(item),
                               size: 18,
-                              color: selected
-                                  ? Colors.white
-                                  : purple,
+                              color: selected ? Colors.white : purple,
                             ),
                             label: Text(item),
                             selected: selected,
                             showCheckmark: false,
                             selectedColor: purple,
-                            backgroundColor:
-                                const Color(0xFFF8F5FB),
+                            backgroundColor: const Color(0xFFF8F5FB),
                             side: BorderSide(
                               color: selected
                                   ? purple
                                   : const Color(0xFFE9E1F0),
                             ),
                             shape: RoundedRectangleBorder(
-                              borderRadius:
-                                  BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(14),
                             ),
                             labelStyle: TextStyle(
-                              color: selected
-                                  ? Colors.white
-                                  : darkPurple,
+                              color: selected ? Colors.white : darkPurple,
                               fontWeight: FontWeight.w600,
                             ),
                             padding: const EdgeInsets.symmetric(
@@ -332,8 +337,7 @@ class _ExpenseFormState extends State<ExpenseForm> {
                         controller: noteController,
                         maxLines: 3,
                         decoration: InputDecoration(
-                          hintText:
-                              'What was this expense for? (Optional)',
+                          hintText: 'What was this expense for? (Optional)',
                           hintStyle: const TextStyle(
                             color: Color(0xFF9B91A5),
                             fontSize: 13,
@@ -384,11 +388,8 @@ class _ExpenseFormState extends State<ExpenseForm> {
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
                             color: const Color(0xFFFAF8FC),
-                            borderRadius:
-                                BorderRadius.circular(14),
-                            border: Border.all(
-                              color: const Color(0xFFE9E1F0),
-                            ),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: const Color(0xFFE9E1F0)),
                           ),
                           child: Row(
                             children: [
@@ -427,19 +428,16 @@ class _ExpenseFormState extends State<ExpenseForm> {
         ),
       ),
 
-      // Save button
+      // Save/Update button
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
           child: FilledButton.icon(
             onPressed: saveExpense,
             icon: const Icon(Icons.check_circle_outline),
-            label: const Text(
-              'Save Expense',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+            label: Text(
+              isEditing ? 'Update Expense' : 'Save Expense',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             style: FilledButton.styleFrom(
               backgroundColor: purple,

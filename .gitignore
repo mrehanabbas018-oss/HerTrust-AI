@@ -65,3 +65,12 @@ key.properties
 
 # Local secrets
 secrets.json
+
+# Local Flutter client configuration (never commit populated values)
+/config/supabase.local.json
+
+
+
+
+
+

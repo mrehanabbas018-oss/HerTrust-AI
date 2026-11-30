@@ -144,11 +144,21 @@ children: [
     },
   ),
 
-  ExpenseListScreen(
-    expenses: expenses,
-    onExpenseAdded: addExpense,
-  ),
-
+ExpenseListScreen(
+        expenses: expenses,
+        onExpenseAdded: addExpense,
+        onExpenseUpdated: (updated) async {
+          setState(() {
+            final idx = expenses.indexWhere((e) => e.id == updated.id);
+            if (idx != -1) expenses[idx] = updated;
+          });
+        },
+        onExpenseDeleted: (expense) async {
+          setState(() {
+            expenses.removeWhere((e) => e.id == expense.id);
+          });
+        },
+      ),
   ProfitScreen(
     expenses: expenses,
   ),
