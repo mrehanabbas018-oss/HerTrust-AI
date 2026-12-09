@@ -1,0 +1,73 @@
+﻿# Files changed during teammate integration
+
+Compared with the full original pre-integration backup, not with Git HEAD.
+The follow-up inspected the extracted Downloads folder directly; no ZIP was extracted.
+
+- Added: docs/integration_followup_files_changed.md
+
+- Added: docs\integration_report.md
+- Added: docs\integration_files_changed.md
+- Modified: pubspec.yaml
+- Modified: pubspec.lock
+- Added: lib\widgets\status_chip.dart
+- Added: lib\widgets\money_text.dart
+- Added: lib\widgets\loading_view.dart
+- Added: lib\widgets\empty_state.dart
+- Added: lib\widgets\big_button.dart
+- Modified: lib\main.dart
+- Added: supabase\migrations\20261109_business_integration_review.sql
+- Added: supabase\integration_preflight.sql
+- Added: test\integration_followup_test.dart
+- Added: test\business_integration_test.dart
+- Added: lib\features\security\trusted_contact_screen.dart
+- Added: lib\features\security\pin_screen.dart
+- Added: lib\features\security\onboarding_screen.dart
+- Added: lib\features\security\login_screen.dart
+- Added: lib\features\security\auth_repository.dart
+- Added: lib\features\security\access_policy.dart
+- Added: lib\core\utils\share.dart
+- Added: lib\core\utils\phone.dart
+- Added: lib\core\utils\money.dart
+- Added: lib\core\utils\dates.dart
+- Added: lib\core\supabase_client.dart
+- Modified: lib\features\delivery\delivery_safety_screen.dart
+- Modified: lib\features\delivery\delivery_repository.dart
+- Modified: lib\features\delivery\delivery_model.dart
+- Added: lib\features\products\product_repository.dart
+- Added: lib\features\products\product_model.dart
+- Added: lib\features\products\product_list.dart
+- Added: lib\features\products\product_form.dart
+- Modified: lib\features\dashboard\dashboard_screen.dart
+- Added: lib\features\payments\payment_repository.dart
+- Added: lib\features\payments\payment_model.dart
+- Added: lib\features\payments\payments_screen.dart
+- Modified: android\app\src\main\AndroidManifest.xml
+- Added: lib\features\customers\customer_repository.dart
+- Added: lib\features\customers\customer_model.dart
+- Added: lib\features\customers\customer_list.dart
+- Added: lib\features\customers\customer_form.dart
+- Added: lib\features\customers\customer_details.dart
+- Added: lib\core\services\whatsapp_service.dart
+- Added: lib\core\services\receipt_service.dart
+- Added: lib\core\models\business_summary.dart
+- Added: lib\core\constants.dart
+- Added: lib\core\constants\app_colors.dart
+- Added: lib\app\integration_router.dart
+- Added: lib\features\orders\order_list.dart
+- Added: lib\features\orders\order_item_model.dart
+- Added: lib\features\orders\order_form.dart
+- Added: lib\features\orders\order_details.dart
+- Added: lib\features\orders\advance_message_card.dart
+- Added: lib\features\orders\reminders_screen.dart
+- Added: lib\features\orders\order_repository.dart
+- Added: lib\features\orders\order_model.dart
+- Added: lib\features\orders\risk_banner.dart
+- Added: lib\features\orders\risk_service.dart
+- Modified: macos\Flutter\GeneratedPluginRegistrant.swift
+- Modified: linux\flutter\generated_plugin_registrant.cc
+- Modified: linux\flutter\generated_plugins.cmake
+- Modified: android\app\src\main\res\values-night\styles.xml
+- Modified: android\app\src\main\res\values\styles.xml
+- Modified: android\app\src\main\kotlin\com\example\hertrust_features\MainActivity.kt
+- Modified: windows\flutter\generated_plugin_registrant.cc
+- Modified: windows\flutter\generated_plugins.cmake
